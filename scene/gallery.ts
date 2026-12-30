@@ -32,7 +32,8 @@ export function gallery(env: Environment) {
       }),
     )
   }
-  sides(glass, [0.16, 6, 2.14], 5.12, 2.74)
+  sides(glass, [0.16, 4.8, 2.14], 5.12, 2.24)
+  sides(glass, [0.16, 2.84, 2.14], 4.14, 5.53, 0.85)
   sides(shell, [0.33, 5.52, 0.33], 4.9, 2.55)
   sides(neon, [0.024, 4.9, 0.048], 4.71, 2.43)
   sides(shell, [0.28, 2.72, 0.33], 3.98, 5.29, 0.85)
@@ -40,9 +41,26 @@ export function gallery(env: Environment) {
   sides(neon, [0.047, 0.032, 2.18], 3.87, 0.055)
   sides(shell, [1.28, 0.099, 2.2], 4.55, 0.022)
   sides(shell, [3.3, 0.32, 0.32], 1.56, 6.19)
-  const frame = new T.Mesh(new T.BoxGeometry(10, 0.3, 38), shell)
-  frame.position.set(0, 6.5, -21)
+  const frame = new T.Mesh(new T.BoxGeometry(6.3, 0.24, 37.05), shell)
+  frame.position.set(0, 6.43, -20.56)
   group.add(frame)
+  // A continuous illuminated trim on the first arch defines its silhouette.
+  const rim = instances(box, neon, 5, (i, o, c) => {
+    const side = i % 2 ? 1 : -1
+    if (i < 2) {
+      o.position.set(4.9 * side, 2.24, -2.92)
+      o.scale.set(0.039, 4.52, 0.042)
+    } else if (i < 4) {
+      o.position.set(3.93 * side, 5.34, -2.92)
+      o.rotation.z = 0.85 * side
+      o.scale.set(0.039, 2.63, 0.042)
+    } else {
+      o.position.set(0, 6.2, -2.92)
+      o.scale.set(5.95, 0.039, 0.042)
+    }
+    c.multiplyScalar(0.84)
+  })
+  group.add(rim)
   // Rings lead the eye through the transition before the project viewer arrives.
   const hoops = instances(new T.TorusGeometry(3.06, 0.021, 6, 128), neon, 5, (i, o, c) => {
     o.position.set(0, 2.86, -1.5 - i * 1.8)

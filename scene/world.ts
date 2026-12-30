@@ -86,8 +86,12 @@ export function createWorld(canvas: HTMLCanvasElement, context: WebGL2RenderingC
     banks.visible = pose.z > -3 || pose.z < -36
     banks.position.z = pose.z < -36 ? -58 : 0
     banks.position.y = -21 * ease(0.46, 0.76, progress) * (1 - ease(3.25, 3.93, progress))
-    interior.visible = pose.open > 0 && pose.z > -42
-    interior.position.z = -78 * (1 - ease(0.18, 0.52, progress)) ** 2
+    // Unfold the arches from the water in front of the distant ridge. Moving
+    // through the mountain itself would reveal the roof before its supports.
+    const rise = ease(0.214, 0.39, progress)
+    interior.visible = rise > 0 && pose.z > -42
+    interior.scale.y = Math.max(0.001, rise)
+    interior.position.z = -28 * (1 - ease(0.214, 0.52, progress)) ** 2
     gate.animate(time, pose.open, intro, pointerX)
     sky.position.copy(camera.position)
 
