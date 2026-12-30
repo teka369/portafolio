@@ -52,6 +52,6 @@ La galería se puede recorrer por botones o con un gesto horizontal. Escape cier
 
 ## Entrada y herramientas
 
-La distancia desde el inicio hasta `#hero` controla el cristal y los cuatro saludos. El progreso va de −1 a 0 durante la entrada y de 0 a 4 desde la presentación hasta el contacto. El texto y sus puntos de aparición están en `components/welcome.tsx`. La cámara está en `scene/journey.ts` y las facetas del cristal en `scene/threshold.ts`. La entrada se puede saltar, recorrer en reversa y volver a ver desde el logotipo. Con movimiento reducido o sin JavaScript se muestra directamente la presentación.
+La distancia desde el inicio hasta `#hero` controla el cristal y los cuatro saludos. El progreso va de −1 a 0 durante la entrada y de 0 a 4 desde la presentación hasta el contacto. El texto y sus puntos de aparición están en `components/welcome.tsx`. La cámara está en `scene/journey.ts` y las facetas del cristal en `scene/threshold.ts`. La entrada se puede recorrer en reversa y volver a ver desde el logotipo. Con movimiento reducido o sin JavaScript se muestra directamente la presentación.
 
 `content/skills.ts` agrupa las tecnologías y los usos de cada asistente de IA. El ejemplo de prompt de Ventika está en `components/skills.tsx`. Para cambiar un ícono, su propiedad `mark` debe coincidir con un identificador del archivo local `public/stack.svg`. Este archivo incluye los créditos de Simple Icons y LobeHub Icons. Las imágenes estáticas `threshold.webp` y `threshold-mobile.webp` proceden del mismo modelo 3D de la entrada.

@@ -67,17 +67,8 @@
   margin-top: var(--top);
   display: flex;
   align-items: center;
-  justify-content: space-between;
   color: #adffde;
 }
-.welcome-bar a {
-  pointer-events: auto;
-  min-height: 44px;
-  color: white;
-  font-size: 14px;
-  padding-inline: 18px;
-}
-.welcome-bar a svg,
 .greeting span,
 .advance svg {
   color: var(--green);
@@ -190,10 +181,6 @@
   }
 }
 @media (max-width: 760px) {
-  .welcome-bar a {
-    padding: 0 16px;
-    font-size: 13px;
-  }
   .advance .mono {
     font-size: 9px;
   }

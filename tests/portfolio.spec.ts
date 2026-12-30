@@ -169,7 +169,8 @@ test('sin WebGL se mantienen el acceso a proyectos y la navegación', async ({ p
     Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', { value: () => null }),
   )
   await page.goto('/')
-  await page.getByRole('link', { name: 'Saltar intro' }).click()
+  await expect(page.locator('#welcome').getByText('Saltar intro')).toHaveCount(0)
+  await page.evaluate(() => document.getElementById('hero')!.scrollIntoView({ behavior: 'instant' }))
   await page.getByRole('link', { name: 'Ver proyectos', exact: true }).click()
   await expect(page.locator('#projects-heading')).toBeInViewport()
   await expect(page.locator('canvas')).toHaveCSS('opacity', '0')
@@ -207,7 +208,8 @@ test('WebGL se activa, responde al desplazamiento y se puede apagar', async ({ p
   await expect(identity).toBeVisible()
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
   await expect(identity).toBeHidden()
-  await page.getByRole('link', { name: 'Saltar intro' }).click()
+  await expect(page.locator('#welcome').getByText('Saltar intro')).toHaveCount(0)
+  await page.evaluate(() => document.getElementById('hero')!.scrollIntoView({ behavior: 'instant' }))
   await expect(identity).toBeInViewport()
   await page.evaluate(() =>
     document.querySelector('#projects')!.scrollIntoView({ behavior: 'instant' }),

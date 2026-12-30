@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
-import { ArrowDownRight, ChevronDown } from 'lucide-react'
+import { ChevronDown } from 'lucide-react'
 import { ease } from '@/scene/journey'
 
 const greetings = [
@@ -87,9 +87,6 @@ export function Welcome() {
             <path d="M15 1 26 18 15 37 4 18Z M4 18 15 22 26 18 M15 1V37 M4 18 15 14 26 18" />
             <ellipse cx="15" cy="19" rx="14.6" ry="5" transform="rotate(-27 15 19)" opacity=".65" />
           </svg>
-          <a className="button glass" href="#hero">
-            Saltar intro <ArrowDownRight size={17} />
-          </a>
         </div>
         <div className="greetings" aria-hidden="true">
           {greetings.map(({ words, mark }) => (
