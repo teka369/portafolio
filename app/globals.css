@@ -1,318 +1,252 @@
-@import 'tailwindcss';
-@import 'tw-animate-css';
-
-@custom-variant dark (&:is(.dark *));
-
-/* Light Mode (Default) - Terminal/Paper Aesthetic */
 :root {
-  /* Base colors - Light terminal theme */
-  --background: #fafafa;
-  --foreground: #1a1a2e;
-  
-  /* Card colors */
-  --card: #ffffff;
-  --card-foreground: #1a1a2e;
-  --popover: #ffffff;
-  --popover-foreground: #1a1a2e;
-  
-  /* Primary - Neon Green (adjusted for light background) */
-  --primary: #00a033;
-  --primary-foreground: #ffffff;
-  
-  /* Secondary */
-  --secondary: #f0f0f5;
-  --secondary-foreground: #1a1a2e;
-  
-  /* Muted */
-  --muted: #e8e8ed;
-  --muted-foreground: #6b6b7a;
-  
-  /* Accent */
-  --accent: #00cc3a;
-  --accent-foreground: #ffffff;
-  
-  /* Destructive */
-  --destructive: #dc2626;
-  --destructive-foreground: #ffffff;
-  
-  /* Border & Input */
-  --border: #d1d1db;
-  --input: #d1d1db;
-  --ring: #00a033;
-  
-  /* Charts - Neon green variations */
-  --chart-1: #00a033;
-  --chart-2: #00cc3a;
-  --chart-3: #009926;
-  --chart-4: #33cc55;
-  --chart-5: #66dd88;
-  
-  /* Radius */
-  --radius: 0.5rem;
-  
-  /* Sidebar */
-  --sidebar: #f5f5fa;
-  --sidebar-foreground: #1a1a2e;
-  --sidebar-primary: #00a033;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #e8e8ed;
-  --sidebar-accent-foreground: #1a1a2e;
-  --sidebar-border: #d1d1db;
-  --sidebar-ring: #00a033;
-  
-  /* Custom Neon Theme Colors */
-  --neon: #00a033;
-  --neon-dim: #00cc3a;
-  --neon-glow: rgba(0, 160, 51, 0.15);
-  --neon-glow-strong: rgba(0, 160, 51, 0.3);
-  --terminal-bg: #f5f5fa;
-  
-  /* Additional semantic colors */
-  --success: #16a34a;
-  --info: #0284c7;
-  --warning: #ca8a04;
+  color-scheme: dark;
+  --bg: #050a0c;
+  --text: #f5faf9;
+  --sub: #b4bfc1;
+  --green: #53ffab;
+  --hair: rgba(201, 255, 237, 0.16);
+  --display: 'Space Grotesk Variable', Arial, sans-serif;
+  --mono: 'IBM Plex Mono', monospace;
+  --side: clamp(22px, 5.1vw, 100px);
+  --gutter: clamp(24px, 8.1vw, 178px);
+  --top: clamp(22px, 3.7vh, 42px);
+  --opening: 0;
+  background: var(--bg);
+  color: var(--text);
+  font:
+    500 16px/1.6 'Manrope Variable',
+    system-ui,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  scrollbar-width: thin;
+  scrollbar-color: #497063 var(--bg);
 }
-
-/* Dark Mode - Original Terminal/Hacker Aesthetic */
-.dark {
-  --background: #0a0a0f;
-  --foreground: #e0e0e8;
-  
-  --card: #0f0f18;
-  --card-foreground: #e0e0e8;
-  --popover: #0f0f18;
-  --popover-foreground: #e0e0e8;
-  
-  /* Primary - Neon Green (original) */
-  --primary: #00ff41;
-  --primary-foreground: #0a0a0f;
-  
-  --secondary: #141420;
-  --secondary-foreground: #e0e0e8;
-  
-  --muted: #1a1a2e;
-  --muted-foreground: #7a7a8e;
-  
-  --accent: #00cc33;
-  --accent-foreground: #0a0a0f;
-  
-  --destructive: #ff3333;
-  --destructive-foreground: #ffffff;
-  
-  --border: #1e1e32;
-  --input: #1e1e32;
-  --ring: #00ff41;
-  
-  --chart-1: #00ff41;
-  --chart-2: #00cc33;
-  --chart-3: #009926;
-  --chart-4: #33ff66;
-  --chart-5: #66ff99;
-  
-  --sidebar: #0f0f18;
-  --sidebar-foreground: #e0e0e8;
-  --sidebar-primary: #00ff41;
-  --sidebar-primary-foreground: #0a0a0f;
-  --sidebar-accent: #1a1a2e;
-  --sidebar-accent-foreground: #e0e0e8;
-  --sidebar-border: #1e1e32;
-  --sidebar-ring: #00ff41;
-  
-  /* Custom Neon Theme Colors - Dark */
-  --neon: #00ff41;
-  --neon-dim: #00cc33;
-  --neon-glow: rgba(0, 255, 65, 0.15);
-  --neon-glow-strong: rgba(0, 255, 65, 0.3);
-  --terminal-bg: #0d0d14;
-  
-  /* Semantic colors - Dark */
-  --success: #22c55e;
-  --info: #38bdf8;
-  --warning: #facc15;
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
-
-@theme inline {
-  /* Font families */
-  --font-sans: 'Geist', 'Geist Fallback';
-  --font-mono: 'Geist Mono', 'Geist Mono Fallback';
-  
-  /* Colors */
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
-  --color-success: var(--success);
-  --color-info: var(--info);
-  --color-warning: var(--warning);
-  
-  /* Radius */
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  
-  /* Sidebar */
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
-  
-  /* Custom neon colors */
-  --color-neon: var(--neon);
-  --color-neon-dim: var(--neon-dim);
-  --color-neon-glow: var(--neon-glow);
-  --color-neon-glow-strong: var(--neon-glow-strong);
-  --color-terminal-bg: var(--terminal-bg);
+body,
+h1,
+h2,
+h3,
+p,
+figure,
+ul,
+dl,
+dd {
+  margin: 0;
 }
-
-@layer base {
-  * {
-    @apply border-border outline-ring/50;
-  }
-  body {
-    @apply bg-background text-foreground;
-  }
+body {
+  min-width: 300px;
 }
-
-/* Neon glow animations - Works in both modes */
-@keyframes neonPulse {
-  0%, 100% { 
-    text-shadow: 0 0 4px var(--neon), 0 0 11px var(--neon), 0 0 19px var(--neon); 
-  }
-  50% { 
-    text-shadow: 0 0 2px var(--neon), 0 0 5px var(--neon), 0 0 10px var(--neon); 
-  }
+a {
+  color: inherit;
+  text-decoration: none;
 }
-
-@keyframes neonBorderPulse {
-  0%, 100% { 
-    box-shadow: 0 0 5px var(--neon-glow), inset 0 0 5px var(--neon-glow); 
-  }
-  50% { 
-    box-shadow: 0 0 15px var(--neon-glow-strong), inset 0 0 10px var(--neon-glow); 
-  }
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
 }
-
-@keyframes terminalBlink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0; }
+button {
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
 }
-
-@keyframes scanline {
-  0% { transform: translateY(-100%); }
-  100% { transform: translateY(100vh); }
+button:disabled {
+  cursor: progress;
+  opacity: 0.7;
 }
-
-@keyframes dataFlow {
-  0% { transform: translateY(-10px); opacity: 0; }
-  10% { opacity: 1; }
-  90% { opacity: 1; }
-  100% { transform: translateY(100vh); opacity: 0; }
+input,
+textarea {
+  min-width: 0;
 }
-
-@keyframes float {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-10px); }
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
-
-@keyframes typewriter {
-  from { width: 0; }
-  to { width: 100%; }
+a,
+button,
+input,
+textarea {
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    box-shadow 0.2s,
+    color 0.2s,
+    transform 0.25s;
 }
-
-@keyframes fadeInUp {
-  from { opacity: 0; transform: translateY(30px); }
-  to { opacity: 1; transform: translateY(0); }
+svg {
+  display: block;
+  flex-shrink: 0;
 }
-
-@keyframes gridPulse {
-  0%, 100% { opacity: 0.03; }
-  50% { opacity: 0.06; }
+:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 5px;
 }
-
-.animate-neon-pulse {
-  animation: neonPulse 2s ease-in-out infinite;
-}
-
-.animate-neon-border {
-  animation: neonBorderPulse 3s ease-in-out infinite;
-}
-
-.animate-terminal-blink {
-  animation: terminalBlink 1s step-end infinite;
-}
-
-.animate-float {
-  animation: float 3s ease-in-out infinite;
-}
-
-.animate-fade-in-up {
-  animation: fadeInUp 0.6s ease-out forwards;
-  opacity: 0;
-}
-
-.animate-grid-pulse {
-  animation: gridPulse 4s ease-in-out infinite;
-}
-
-/* Smooth theme transition for color properties only */
-body, main, section, div, span, p, a, button, input, textarea {
-  transition-property: background-color, border-color, color, fill, stroke;
-  transition-duration: 200ms;
-  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-/* Scrollbar styling - Light mode */
-::-webkit-scrollbar {
-  width: 6px;
-}
-::-webkit-scrollbar-track {
-  background: var(--background);
-}
-::-webkit-scrollbar-thumb {
-  background: var(--border);
-  border-radius: 3px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: var(--neon);
-}
-
-/* Selection styling - Works in both modes */
 ::selection {
-  background: rgba(0, 255, 65, 0.3);
-  color: #ffffff;
+  background: var(--green);
+  color: #072618;
 }
-
-.dark ::selection {
-  background: rgba(0, 255, 65, 0.3);
-  color: #ffffff;
+.skip {
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  z-index: 20;
+  background: #fff;
+  color: #000;
+  padding: 10px;
+  transform: translateY(-180%);
 }
-
-:root ::selection {
-  background: rgba(0, 160, 51, 0.3);
-  color: #ffffff;
+.skip:focus {
+  transform: none;
+}
+.wide {
+  width: calc(100% - 2 * var(--side));
+  margin-inline: auto;
+  max-width: 1920px;
+}
+.wrap {
+  width: calc(100% - 2 * var(--gutter));
+  margin-inline: auto;
+  max-width: 1540px;
+}
+.mono {
+  font: 400 11px/1.5 var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.glass {
+  background:
+    linear-gradient(125deg, rgba(207, 255, 240, 0.055), rgba(139, 203, 189, 0.012)),
+    rgba(9, 18, 21, 0.44);
+  box-shadow:
+    inset 0 1px 0 #ffffff09,
+    0 10px 36px #0000000c;
+  border: 1px solid var(--hair);
+  backdrop-filter: blur(18px) saturate(115%);
+}
+.actions,
+.button,
+.text-link,
+.place,
+.scroll,
+.availability,
+.address,
+footer a {
+  display: inline-flex;
+  align-items: center;
+}
+.actions {
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.button {
+  white-space: nowrap;
+  gap: 12px;
+  border-radius: 999px;
+  padding: 0 23px;
+  min-height: 52px;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: -0.02em;
+}
+.button svg:last-child {
+  transition: transform 0.23s;
+}
+.button.glass {
+  border-color: #d9fff43d;
+  gap: 10px;
+}
+.primary {
+  background: var(--green);
+  color: #041c12;
+  box-shadow: 0 4px 29px #37ffa120;
+}
+.text-link {
+  font-size: 15px;
+  gap: 8px;
+  font-weight: 700;
+  padding-block: 8px;
+}
+.text-link svg:last-child,
+footer a svg {
+  color: var(--green);
+}
+@media (hover: hover) {
+  .primary:hover {
+    background: #8dffc8;
+    box-shadow: 0 4px 36px #37ffa140;
+    transform: translateY(-2px);
+  }
+  .button.glass:hover,
+  .stepper button:hover,
+  button.glass:hover {
+    background-color: #29433c85;
+    border-color: #d9fff47d;
+  }
+  .button:hover svg:last-child {
+    transform: translate(1px, -2px);
+  }
+  .hero .primary:hover svg {
+    transform: translateY(3px);
+  }
+  .text-link:hover,
+  .brand:hover,
+  footer a:hover,
+  .address a:hover,
+  .scroll:hover {
+    color: var(--green);
+  }
+}
+@media (max-width: 1000px) {
+  :root {
+    --gutter: 6vw;
+    --side: 4vw;
+  }
+}
+@media (max-width: 760px) {
+  :root {
+    --top: 18px;
+    --side: 5.6vw;
+    --gutter: 6vw;
+  }
+  .button {
+    font-size: 14px;
+    padding: 0 18px;
+    min-height: 48px;
+    gap: 9px;
+  }
+  .actions {
+    gap: 10px;
+  }
+  .button.glass {
+    gap: 8px;
+  }
+}
+@media (max-width: 370px) {
+  .button {
+    font-size: 13px;
+    padding: 0 14px;
+    gap: 7px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-scene] {
+    scroll-behavior: smooth;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
 }

@@ -1,54 +1,48 @@
-import { NextResponse } from "next/server";
-import { Resend } from "resend";
+import { profile } from '@/content/profile'
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+const invalid = () => Response.json({ error: 'Revisa los datos del mensaje.' }, { status: 400 })
+const unavailable = () => Response.json({ error: 'Usa el enlace de correo directo.' }, { status: 503 })
 
 export async function POST(request: Request) {
+  if (!request.headers.get('content-type')?.startsWith('application/json')) return invalid()
+  const origin = request.headers.get('origin')
+  if (origin && origin !== new URL(request.url).origin) return new Response(null, { status: 403 })
+  if (Number(request.headers.get('content-length')) > 16384) return invalid()
+  const body = await request.json().catch(() => null)
+  if (!body || body.empresa) return invalid()
+  const read = (field: unknown) => (typeof field === 'string' ? field.trim() : '')
+  const nombre = read(body.nombre),
+    email = read(body.email),
+    mensaje = read(body.mensaje)
+  if (
+    !nombre ||
+    nombre.length > 80 ||
+    /[\r\n]/.test(nombre) ||
+    !mensaje ||
+    mensaje.length > 2000 ||
+    email.length > 180 ||
+    !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email)
+  )
+    return invalid()
+
+  const key = process.env.RESEND_API_KEY
+  if (!key) return unavailable()
   try {
-    const body = await request.json();
-    const { nombre, email, mensaje } = body;
-
-    // Validate the data
-    if (!nombre || !email || !mensaje) {
-      return NextResponse.json(
-        { error: "Todos los campos son requeridos" },
-        { status: 400 }
-      );
-    }
-
-    // Send email using Resend
-    const data = await resend.emails.send({
-      from: "Portfolio Contact <onboarding@resend.dev>",
-      to: "guarinromerojuandavid@gmail.com",
-      subject: `Nuevo mensaje de contacto: ${nombre}`,
-      text: `
-Nuevo mensaje desde el formulario de contacto del portfolio:
-
-Nombre: ${nombre}
-Email: ${email}
-
-Mensaje:
-${mensaje}
-      `.trim(),
-      html: `
-        <div style="font-family: Arial, sans-serif; padding: 20px; max-width: 600px;">
-          <h2 style="color: #00ff41;">Nuevo mensaje desde el portfolio</h2>
-          <hr style="border-color: #1e1e32;" />
-          <p><strong>Nombre:</strong> ${nombre}</p>
-          <p><strong>Email:</strong> ${email}</p>
-          <hr style="border-color: #1e1e32;" />
-          <p><strong>Mensaje:</strong></p>
-          <p>${mensaje.replace(/\n/g, "<br>")}</p>
-        </div>
-      `.trim(),
-    });
-
-    return NextResponse.json({ success: true, data });
-  } catch (error) {
-    console.error("Error sending email:", error);
-    return NextResponse.json(
-      { error: "Error al enviar el mensaje" },
-      { status: 500 }
-    );
+    const result = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      signal: AbortSignal.timeout(8000),
+      headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        from: 'Portafolio <onboarding@resend.dev>',
+        to: profile.email,
+        reply_to: email,
+        subject: 'Contacto del portafolio · ' + nombre,
+        text: [nombre, email, '', mensaje].join('\n'),
+      }),
+    })
+    if (result.ok && (await result.json()).id) return Response.json({ success: true })
+    return unavailable()
+  } catch {
+    return Response.json({ error: 'No fue posible confirmar la entrega.' }, { status: 502 })
   }
 }

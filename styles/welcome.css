@@ -1,0 +1,199 @@
+/* A stretch of native document scroll. Direct anchors, reduced motion and
+   pages with scripting disabled never have to wait through an animation. */
+.welcome {
+  display: none;
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .welcome {
+    display: block;
+    height: clamp(980px, 242svh, 2700px);
+    --fade: 1;
+    --travel: 0;
+  }
+  html:has(.welcome[data-playing='true']) {
+    scroll-behavior: auto;
+  }
+  .site-header,
+  .hero,
+  .shade {
+    transition: opacity 0.32s ease;
+  }
+  body:has(.welcome[data-playing='true']) :is(.site-header, .hero, .shade),
+  .welcome[data-playing='false'] .welcome-screen {
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .welcome[data-playing='false'] .welcome-screen {
+    transition:
+      visibility 0s 0.25s,
+      opacity 0.24s ease;
+  }
+}
+.welcome-screen,
+.welcome-art {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+.welcome-screen {
+  z-index: 3;
+  isolation: isolate;
+  background: linear-gradient(#02060c70, transparent 23%, transparent 70%, #010709e8);
+  opacity: var(--fade);
+}
+.welcome-art {
+  z-index: -1;
+  background:
+    linear-gradient(transparent 64%, #000a),
+    center 44% / cover url('/threshold.webp');
+  transition: opacity 0.32s ease;
+}
+.welcome-art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #031014;
+  opacity: var(--still-shade, 0);
+}
+[data-scene='ready'] .welcome-art {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.4s ease,
+    visibility 0s 0.4s;
+}
+.welcome-bar {
+  margin-top: var(--top);
+  display: flex;
+  align-items: center;
+  color: #adffde;
+}
+.greeting span,
+.advance svg {
+  color: var(--green);
+}
+.greetings {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  transform: translateY(calc(-6% + var(--travel) * 7%));
+}
+.greeting {
+  grid-area: 1 / 1;
+  opacity: 0;
+  text-align: center;
+  font: 600 clamp(44px, min(8vw, 14svh), 186px)/1.02 var(--display);
+  letter-spacing: -0.069em;
+  text-wrap: balance;
+  max-width: min(85vw, 5.8em);
+  text-shadow:
+    0 4px 32px #001019f2,
+    0 1px 4px #011819;
+}
+.greeting:nth-child(2) {
+  font-size: clamp(36px, min(5vw, 8.6svh), 120px);
+}
+.greeting:nth-child(n + 3) {
+  font-size: clamp(36px, min(5.65vw, 9.6svh), 132px);
+}
+.greeting:last-child {
+  max-width: 4.2em;
+}
+.advance {
+  pointer-events: auto;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(var(--top) + env(safe-area-inset-bottom));
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  padding: 8px;
+  color: #d7e6e5;
+  white-space: nowrap;
+}
+.advance .mono {
+  font-size: 10px;
+  letter-spacing: 0.16em;
+}
+.advance svg {
+  animation: wheel 1.7s ease-in-out infinite;
+}
+.waypoints {
+  width: 112px;
+  height: 2px;
+  background: #d6fff538;
+  margin-bottom: 10px;
+  mask-image: repeating-linear-gradient(to right, black 0 17%, transparent 17% 20%);
+}
+.waypoints i {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: var(--green);
+  transform-origin: left;
+  transform: scaleX(0.2);
+  transition: transform 0.35s ease;
+}
+.advance[data-step='1'] i {
+  transform: scaleX(0.4);
+}
+.advance[data-step='2'] i {
+  transform: scaleX(0.6);
+}
+.advance[data-step='3'] i {
+  transform: scaleX(0.8);
+}
+.advance[data-step='4'] i {
+  transform: scaleX(1);
+}
+@media (orientation: portrait) {
+  .welcome-art {
+    background-image: linear-gradient(transparent 64%, #000a), url('/threshold-mobile.webp');
+    background-size:
+      cover,
+      100% auto;
+    background-repeat: no-repeat;
+    background-color: #010709;
+    background-position:
+      center,
+      center 44%;
+  }
+  .greeting {
+    font-size: 16vw;
+  }
+  .greeting:nth-child(2) {
+    font-size: 9vw;
+  }
+  .greeting:nth-child(n + 3) {
+    font-size: 10vw;
+  }
+}
+@media (min-aspect-ratio: 2/1) {
+  .welcome-art {
+    background-color: #030b0c;
+    background-size:
+      100% 100%,
+      auto 100%;
+    background-repeat: no-repeat;
+  }
+}
+@media (max-width: 760px) {
+  .advance .mono {
+    font-size: 9px;
+  }
+}
+@media (max-height: 520px) {
+  .advance {
+    bottom: 7px;
+    gap: 3px;
+  }
+  .waypoints {
+    display: none;
+  }
+  .advance svg {
+    display: none;
+  }
+}
