@@ -20,6 +20,13 @@ function skyDome(env: Environment) {
       vec3 c = base + mist * skyLight;
       c += vec3(.21,.4,.35) * exp(-elevation*20.) * (.25 + haze) * exp(-abs(p.x)*2.);
       c += vec3(.04,.13,.14) * pow(max(0.,haze+.08),3.);
+      if (uWelcome < .99) {
+        float night = 1.-smoothstep(.76,.99,uWelcome);
+        float curtain = noise(vec2(p.x*84.+p.y*18.+haze*9.+uTime*.4,7.));
+        float band = exp(-abs(p.y-.38-haze*.43)*6.)*smoothstep(.08,.52,p.y);
+        vec3 boreal = mix(vec3(.03,.24,.24),glow,curtain*.43)*band*(.23+curtain*.42);
+        c = mix(c,c*vec3(.36,.45,.56) + boreal,night);
+      }
       float moon = length(p-vec2(-.105,.18));
       float evening = smoothstep(34.,45.,-cameraPosition.z);
       c += (vec3(.4,1.,.68)*exp(-moon*6.)+vec3(.75,1.,.88)*(1.-smoothstep(.10,.103,moon)))*evening;
@@ -153,6 +160,8 @@ function water(env: Environment, reflection: T.Texture) {
       vec3 c = vec3(.009,.023,.027) + mirror*rough;
       c += glow * (pow(abs(bump)*1.17, 5.)+.015)*wake*calm;
       c *= .68+.22*calm;
+      float beam = exp(-abs(p.x)*1.8) * exp(-abs(p.y-12.8)*.27);
+      c += glow * (.05 + abs(bump)) * beam * (1.-smoothstep(.04,.25,uWelcome));
       c = mix(c,mist*.73,smoothstep(21.,67.,d)*(1.-uInside));
       gl_FragColor = vec4(c,1.);
     }

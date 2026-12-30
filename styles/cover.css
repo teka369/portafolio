@@ -12,6 +12,14 @@
   justify-content: space-between;
   position: relative;
 }
+.site-header:not([data-current='hero'])::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#050a0cfa, #050a0ca6);
+  backdrop-filter: blur(12px);
+  mask-image: linear-gradient(#000 0%, #000 47%, transparent 100%);
+}
 .bar > * {
   pointer-events: auto;
 }
@@ -479,15 +487,28 @@ h1 span,
     margin-top: 16px;
   }
 }
+.site-header:not([data-current='hero']):has(~ main .motion) .talk {
+  margin-right: 56px;
+}
+.site-header:not([data-current='hero']) ~ main .motion {
+  bottom: auto;
+  top: calc(var(--top) + 1px);
+  z-index: 11;
+}
+@media (min-width: 761px) and (max-width: 940px) {
+  .site-header:not([data-current='hero']) .bar nav {
+    left: 46%;
+  }
+  .site-header:not([data-current='hero']) .bar nav a {
+    padding-inline: 10px;
+  }
+}
 @media (max-width: 760px) {
   .site-header:not([data-current='hero']) .bar .talk {
     margin-right: 51px;
   }
   .site-header:not([data-current='hero']) ~ main .motion {
-    bottom: auto;
-    top: calc(var(--top) + 1px);
     right: calc(var(--side) + 54px);
-    z-index: 11;
   }
 }
 @media (scripting: none) {

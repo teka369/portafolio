@@ -21,6 +21,7 @@ export function makeUniforms() {
     uTime: { value: 0 },
     uOpen: { value: 0 },
     uInside: { value: 0 },
+    uWelcome: { value: 1 },
     uResolution: { value: new T.Vector2() },
   }
 }
@@ -60,6 +61,7 @@ const common = /* glsl */ `
   uniform float uTime;
   uniform float uOpen;
   uniform float uInside;
+  uniform float uWelcome;
   uniform vec2 uResolution;
 
   float noise(vec2 uv) { return texture2D(uNoise, (uv + .5) / 256.).r; }

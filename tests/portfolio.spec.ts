@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { projects } from '../content/projects'
-import { chapters, progressAt, shot } from '../scene/journey'
+import { arrival, chapters, progressAt, shot } from '../scene/journey'
 
 test('la cámara cruza el portal en orden y compensa las alturas reales', () => {
   const stops = [0, 1400, 2400, 3440, 5000]
@@ -8,12 +8,51 @@ test('la cámara cruza el portal en orden y compensa las alturas reales', () => 
   expect(progressAt(1900, stops)).toBe(1.5)
   expect(progressAt(5500, stops)).toBe(4)
   for (const aspect of [0.46, 1, 1.8]) {
-    const path = Array.from({ length: 101 }, (_, i) => shot(i * 0.04, aspect, aspect < 0.8, 0))
+    const path = Array.from({ length: 101 }, (_, i) => shot(i * 0.04, aspect, aspect < 0.8))
     expect(path[0].z).toBeGreaterThan(0)
     expect(path[25].z).toBeLessThan(0)
     expect(path.every((v, i) => !i || path[i - 1].z >= v.z)).toBe(true)
     expect(path[100].z).toBeLessThan(-41)
   }
+})
+
+test('la entrada se une a la portada sin saltos ni retrocesos', () => {
+  const stops = [1200, 2600, 3500]
+  expect(progressAt(0, stops)).toBe(-1)
+  expect(progressAt(600, stops)).toBe(-0.5)
+  expect(progressAt(1200, stops)).toBe(0)
+  for (const ratio of [0.46, 1, 1.78, 2.2]) {
+    const path = Array.from({ length: 101 }, (_, i) => arrival(ratio, ratio < 0.8, i / 100, 0))
+    expect(path.every((v, i) => !i || v.z <= path[i - 1].z)).toBe(true)
+    const hero = shot(0, ratio, ratio < 0.8)
+    const last = path[100]
+    for (const k of ['z', 'y', 'fov', 'offsetX', 'offsetY'] as const)
+      expect(last[k]).toBeCloseTo(hero[k], 6)
+  }
+})
+
+test('la foto conserva el color, el stack y el ejemplo de IA son navegables', async ({ page }) => {
+  await page.goto('/#about')
+  const portrait = page.locator('.portrait img')
+  await expect(portrait).toHaveCSS('filter', 'none')
+  await expect
+    .poll(() => portrait.evaluate((el: HTMLImageElement) => el.naturalWidth))
+    .toBeGreaterThan(0)
+  await expect(page.locator('#welcome')).toBeHidden()
+  await page.getByRole('link', { name: 'Habilidades' }).click()
+  for (const name of ['PostgreSQL', 'Next.js', 'Docker', 'React', 'TypeScript', 'NestJS']) {
+    await expect(page.locator('#skills').getByText(name, { exact: true })).toBeVisible()
+  }
+  await page.getByRole('link', { name: 'Cómo uso la IA' }).click()
+  await expect(page).toHaveURL(/#ia$/)
+  await expect(page.locator('#ia h3')).toBeInViewport()
+  await expect(page.locator('#ia dt')).toHaveText(['ChatGPT', 'Claude', 'Grok', 'Gemini'])
+  const toggle = page.locator('#ia summary')
+  await toggle.focus()
+  await toggle.press('Enter')
+  await expect(page.getByText('Ventika · Ventas sin conexión')).toBeVisible()
+  await toggle.press('Space')
+  await expect(page.getByText('Ventika · Ventas sin conexión')).toBeHidden()
 })
 
 test('cuatro proyectos, diálogo de detalle, foco y navegación circular', async ({ page }) => {
@@ -69,9 +108,13 @@ for (const [width, height] of [
       'href',
       'https://github.com/teka369',
     )
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      width,
+    )
     for (const id of chapters) {
-      expect(await page.locator('#' + id).evaluate((el) => el.scrollWidth)).toBeLessThanOrEqual(width)
+      expect(await page.locator('#' + id).evaluate((el) => el.scrollWidth)).toBeLessThanOrEqual(
+        width,
+      )
     }
     await page.getByRole('link', { name: 'Volver arriba' }).click()
     await expect(page.locator('h1')).toBeInViewport()
@@ -93,7 +136,10 @@ test('la API publica solo el catálogo y rechaza entradas incorrectas', async ({
   const message = { nombre: 'Test', email: 'test@example.com', mensaje: 'Hola' }
   expect(
     (
-      await request.post('/api/contact', { data: message, headers: { Origin: 'https://example.org' } })
+      await request.post('/api/contact', {
+        data: message,
+        headers: { Origin: 'https://example.org' },
+      })
     ).status(),
   ).toBe(403)
   expect((await request.post('/api/contact', { data: message })).status()).toBe(503)
@@ -123,6 +169,7 @@ test('sin WebGL se mantienen el acceso a proyectos y la navegación', async ({ p
     Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', { value: () => null }),
   )
   await page.goto('/')
+  await page.getByRole('link', { name: 'Saltar intro' }).click()
   await page.getByRole('link', { name: 'Ver proyectos', exact: true }).click()
   await expect(page.locator('#projects-heading')).toBeInViewport()
   await expect(page.locator('canvas')).toHaveCSS('opacity', '0')
@@ -133,13 +180,38 @@ test('WebGL se activa, responde al desplazamiento y se puede apagar', async ({ p
   const failures: string[] = []
   page.on('pageerror', (error) => failures.push(error.message))
   page.on('console', (message) => {
-    if (message.type() === 'error' && message.text().includes('THREE')) failures.push(message.text())
+    if (message.type() === 'error' && message.text().includes('THREE'))
+      failures.push(message.text())
   })
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto('/')
   const html = page.locator('html')
   await expect(html).toHaveAttribute('data-scene', 'ready', { timeout: 15000 })
-  await page.evaluate(() => document.querySelector('#projects')!.scrollIntoView({ behavior: 'instant' }))
+  const identity = page.locator('h1')
+  await expect(identity).toBeHidden()
+  const lines = page.locator('.greeting')
+  await expect(lines).toHaveText([
+    'Hola.',
+    '¿Cómo te va?',
+    '¿Listo para conocerme?',
+    'Vamos a entrar.',
+  ])
+  const advance = page.getByRole('button', { name: 'Avanzar en la introducción' })
+  for (let i = 0; i < 4; i++) {
+    await advance.click()
+    await expect(lines.nth(i)).toHaveCSS('opacity', '1', { timeout: 10000 })
+    await expect(identity).toBeHidden()
+  }
+  await advance.click()
+  await expect(identity).toBeInViewport()
+  await expect(identity).toBeVisible()
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
+  await expect(identity).toBeHidden()
+  await page.getByRole('link', { name: 'Saltar intro' }).click()
+  await expect(identity).toBeInViewport()
+  await page.evaluate(() =>
+    document.querySelector('#projects')!.scrollIntoView({ behavior: 'instant' }),
+  )
   await expect
     .poll(() => html.evaluate((el) => el.style.getPropertyValue('--opening')), { timeout: 15000 })
     .toBe('1')

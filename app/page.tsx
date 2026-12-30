@@ -1,8 +1,10 @@
+import { Welcome } from '@/components/welcome'
 import { Navigation } from '@/components/navigation'
 import { Hero } from '@/components/hero'
 import { Stage } from '@/components/stage'
 import { Projects } from '@/components/projects'
-import { About, Skills } from '@/components/profile'
+import { About } from '@/components/profile'
+import { Skills } from '@/components/skills'
 import { Contact } from '@/components/contact'
 
 export default function Home() {
@@ -12,8 +14,9 @@ export default function Home() {
         Saltar a proyectos
       </a>
       <Navigation />
-      <main>
+      <main id="entrada">
         <Stage />
+        <Welcome />
         <Hero />
         <Projects />
         <About />

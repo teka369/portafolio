@@ -5,6 +5,7 @@ type World = ReturnType<typeof createWorld>
 
 export function runJourney(canvas: HTMLCanvasElement, world: World, fallback: () => void) {
   const sections = chapters.map((id) => document.getElementById(id)!)
+  const anchors = Array.from(document.querySelectorAll<HTMLElement>('main > section, #ia'))
   const root = document.documentElement
   const slot = document.getElementById('processor')!
   const fine = matchMedia('(pointer:fine)')
@@ -54,7 +55,7 @@ export function runJourney(canvas: HTMLCanvasElement, world: World, fallback: ()
     frame = 0
     const delta = last ? now - last : 0
     const moving = Math.abs(target - progress) > 0.0004
-    const intro = playEntry ? 1 - ease(0, 1650, now - started) : 0
+    const intro = playEntry && target < -0.94 ? 1 - ease(0, 1650, now - started) : 0
     const interval = moving || intro > 0 ? 0 : fine.matches ? 32 : 48
     if (last && delta < interval - 1) return schedule()
     if (!resting && delta > 76 && ++slowFrames >= 2) {
@@ -67,7 +68,8 @@ export function runJourney(canvas: HTMLCanvasElement, world: World, fallback: ()
     last = now
     seconds += Math.min(delta, 70) / 1000
     const mix = 1 - Math.exp(-delta / 56)
-    progress = moving && !resting ? progress + (target - progress) * mix : target
+    const jump = Math.abs(target - progress) >= 0.8 || (target >= 0 && progress < 0)
+    progress = moving && !resting && !jump ? progress + (target - progress) * mix : target
     px += (x - px) * mix
     py += (y - py) * mix
     const bounds = target > 1.9 && target < 3.96 ? slot.getBoundingClientRect() : undefined
@@ -99,7 +101,7 @@ export function runJourney(canvas: HTMLCanvasElement, world: World, fallback: ()
   // Keep a deep link or an already visible section in place when the optional
   // travel distance is inserted or removed. Also works without scroll anchoring.
   function layout(active: boolean) {
-    const current = sections.findLast((s) => s.getBoundingClientRect().top <= innerHeight * 0.35)
+    const current = anchors.findLast((s) => s.getBoundingClientRect().top <= innerHeight * 0.35)
     const top = current?.getBoundingClientRect().top
     if (active) root.dataset.scene = 'loading'
     else delete root.dataset.scene

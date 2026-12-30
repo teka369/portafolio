@@ -6,7 +6,9 @@ import '@fontsource-variable/space-grotesk'
 import '@fontsource/ibm-plex-mono/400.css'
 import './globals.css'
 import '@/styles/cover.css'
+import '@/styles/welcome.css'
 import '@/styles/chapters.css'
+import '@/styles/skills.css'
 
 const title = profile.name + ' | ' + profile.role
 const description =

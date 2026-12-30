@@ -12,10 +12,3 @@ export const navigation = [
   { id: 'about', label: 'Sobre mí' },
   { id: 'skills', label: 'Habilidades' },
 ] as const
-
-export const stack = [
-  { title: 'Backend y APIs', tools: 'Node.js, NestJS, Express, REST, GraphQL, WebSockets' },
-  { title: 'Bases de datos', tools: 'PostgreSQL, MySQL, Redis, Prisma, TypeORM' },
-  { title: 'Frontend', tools: 'React, Next.js, TypeScript, JavaScript, Tailwind CSS, HTML y CSS' },
-  { title: 'Infraestructura', tools: 'Docker, Linux, Git, GitHub, CI/CD, Vercel' },
-]

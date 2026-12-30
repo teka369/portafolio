@@ -48,9 +48,9 @@ export function Navigation() {
     >
       <div className="wide bar">
         <a
-          href="#hero"
+          href="#entrada"
           className="brand"
-          aria-label="Juan David Guarín, inicio"
+          aria-label="Volver a la entrada"
           onClick={() => setExpanded(false)}
         >
           <Brand />

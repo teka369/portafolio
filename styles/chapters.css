@@ -24,8 +24,7 @@
 .chapter-row,
 .stepper,
 .section-label,
-footer,
-.toolkit dt {
+footer {
   display: flex;
   align-items: center;
 }
@@ -197,7 +196,6 @@ footer {
 }
 @keyframes arrive {
   from {
-    opacity: 0.35;
     transform: translateY(15px);
   }
 }
@@ -281,7 +279,6 @@ html:has(dialog[open]) {
   display: block;
   object-fit: cover;
   border-radius: 18px;
-  filter: grayscale(1);
 }
 .portrait figcaption {
   position: absolute;
@@ -307,7 +304,6 @@ html:has(dialog[open]) {
   max-width: 31em;
   text-wrap: pretty;
 }
-.toolkit,
 .contact-form {
   padding: clamp(25px, 3.2vw, 60px);
   border-radius: 28px;
@@ -315,24 +311,6 @@ html:has(dialog[open]) {
   box-shadow:
     0 35px 90px #0004,
     inset 0 1px #fff1;
-}
-.toolkit div + div {
-  border-top: 1px solid var(--hair);
-  margin-top: 22px;
-  padding-top: 22px;
-}
-.toolkit dt {
-  font: 600 21px/1.35 var(--display);
-  gap: 17px;
-  letter-spacing: -0.035em;
-}
-.toolkit dd {
-  font-size: 15px;
-  line-height: 1.7;
-  margin: 5px 0 0 40px;
-}
-.toolkit svg {
-  color: var(--green);
 }
 .contact {
   flex-direction: column;
@@ -451,7 +429,6 @@ footer a {
   .project .text-link {
     font-size: 13px;
   }
-  .toolkit,
   .contact-form {
     padding: 26px;
   }
@@ -588,18 +565,9 @@ footer a {
   .split .text-link {
     margin-top: 15px;
   }
-  .toolkit,
   .contact-form {
     border-radius: 22px;
     padding: 23px;
-  }
-  .toolkit dt {
-    font-size: 19px;
-    gap: 12px;
-  }
-  .toolkit dd {
-    font-size: 14px;
-    margin-left: 35px;
   }
   .contact {
     padding-bottom: 140px;
@@ -640,7 +608,6 @@ footer a {
     font-size: 12px;
     gap: 3px;
   }
-  .toolkit,
   .contact-form {
     padding: 19px;
   }

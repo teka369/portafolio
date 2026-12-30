@@ -1,7 +1,8 @@
 import * as T from 'three'
 import { gallery, sparks } from './gallery'
 import { processor } from './processor'
-import { ease, shot } from './journey'
+import { arrival, ease, shot } from './journey'
+import { threshold, thresholdZ } from './threshold'
 import { landscape } from './landscape'
 import { makeUniforms } from './materials'
 import { explorer, portal } from './portal'
@@ -49,7 +50,9 @@ export function createWorld(canvas: HTMLCanvasElement, context: WebGL2RenderingC
   const gate = portal(env),
     person = explorer(env),
     interior = gallery(env)
-  scene.add(sky, banks, lake, gate.root, person, interior, sparks(env))
+  const arch = threshold(env)
+  const particles = sparks(env)
+  scene.add(sky, banks, lake, gate.root, person, interior, particles, arch.root)
   let width = 1,
     height = 1,
     small = false,
@@ -70,7 +73,16 @@ export function createWorld(canvas: HTMLCanvasElement, context: WebGL2RenderingC
   }
 
   function draw({ progress, time, pointerX, pointerY, intro, slot }: Frame) {
-    const pose = shot(progress, width / height, small, intro)
+    const t = Math.min(1, progress + 1)
+    const pose =
+      progress < 0
+        ? arrival(width / height, small, t, intro)
+        : shot(progress, width / height, small)
+    const approach = 1 - ease(0.72, 0.99, t)
+    env.uWelcome.value = t
+    arch.root.visible = pose.z >= thresholdZ - 3 && t < 1
+    if (arch.root.visible) arch.animate(t, time, intro, pointerX)
+    particles.position.z = approach * thresholdZ
     camera.position.set(
       pointerX * 0.14 + Math.sin(progress * Math.PI) * pose.inside * 0.6,
       pose.y + pointerY * 0.09,
@@ -81,10 +93,12 @@ export function createWorld(canvas: HTMLCanvasElement, context: WebGL2RenderingC
     env.uOpen.value = pose.open
     env.uTime.value = time
     env.uInside.value = pose.inside
-    gate.root.visible = pose.z > -1.7
-    person.visible = pose.z > 1.48
+    gate.root.visible = pose.z > -1.7 && approach < 0.999
+    gate.root.scale.setScalar(1 - approach)
+    person.visible = pose.z > 1.48 && approach < 0.65
+    person.scale.set(0.76, 0.82, 0.82).multiplyScalar(1 - ease(0.34, 0.65, approach))
     banks.visible = pose.z > -3 || pose.z < -36
-    banks.position.z = pose.z < -36 ? -58 : 0
+    banks.position.z = pose.z < -36 ? -58 : approach * thresholdZ
     banks.position.y = -21 * ease(0.46, 0.76, progress) * (1 - ease(3.25, 3.93, progress))
     // Unfold the arches from the water in front of the distant ridge. Moving
     // through the mountain itself would reveal the roof before its supports.
@@ -92,7 +106,7 @@ export function createWorld(canvas: HTMLCanvasElement, context: WebGL2RenderingC
     interior.visible = rise > 0 && pose.z > -42
     interior.scale.y = Math.max(0.001, rise)
     interior.position.z = -28 * (1 - ease(0.214, 0.52, progress)) ** 2
-    gate.animate(time, pose.open, intro, pointerX)
+    gate.animate(time, pose.open, approach, pointerX)
     sky.position.copy(camera.position)
 
     // Mirror both the eye and the film offset. The surface samples below the
